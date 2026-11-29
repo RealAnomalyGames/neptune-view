@@ -651,3 +651,11 @@
     transition: transform 180ms ease;
 }
 
+.top-actions .toolbar-button {
+    color: #1459A6;
+    font-weight: bold;
+}
+
+.top-actions .toolbar-button:hover {
+    color: #0B3670;
+}
