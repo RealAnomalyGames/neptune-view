@@ -1,22 +1,216 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Neptune View</title>
+    <title>Neptune View - Watch and Discover Videos</title>
 
     <meta name="description"
-          content="Neptune View - A video sharing platform by Neptune Corporation.">
+          content="Discover videos, creators, and communities on Neptune View.">
 
-    <meta name="theme-color" content="#1765B8">
+    <meta name="theme-color" content="#1459A6">
+
+    <link rel="stylesheet" href="assets/css/theme.css">
+    <link rel="stylesheet" href="assets/css/main.css">
+
+    <script src="assets/js/app.js" defer></script>
 </head>
 
 <body>
-    <main>
-        <h1>Neptune View</h1>
-        <p>A video platform by Neptune Corporation.</p>
-        <p>Website deployment successful.</p>
+
+<header class="topbar">
+    <button class="icon-button mobile-menu"
+            id="menu-toggle"
+            aria-label="Toggle navigation">
+        ☰
+    </button>
+
+    <a class="brand" href="./">
+        <span class="brand-icon">▶</span>
+        <span>Neptune <strong>View</strong></span>
+    </a>
+
+    <form class="search-box" id="search-form">
+        <input
+            type="search"
+            id="search-input"
+            placeholder="Search videos, creators, and tags..."
+            aria-label="Search"
+        >
+        <button type="submit" aria-label="Submit search">⌕</button>
+    </form>
+
+    <div class="top-actions">
+        <button class="toolbar-button" type="button"
+                title="Upload videos">
+            ↑ Upload
+        </button>
+
+        <button class="icon-button" type="button"
+                aria-label="Notifications">♧</button>
+
+        <button class="account-button" type="button">
+            <span class="avatar">G</span>
+            <span>Guest</span>
+            <span>▾</span>
+        </button>
+    </div>
+</header>
+
+<div class="app-layout">
+
+    <aside class="sidebar" id="sidebar">
+
+        <nav class="sidebar-nav">
+            <a href="#" class="nav-item active" data-page="Home">
+                <span>⌂</span> Home
+            </a>
+
+            <a href="#" class="nav-item" data-page="Explore">
+                <span>◎</span> Explore
+            </a>
+
+            <a href="#" class="nav-item" data-page="Subscriptions">
+                <span>▣</span> Subscriptions
+            </a>
+
+            <div class="sidebar-divider"></div>
+
+            <div class="sidebar-heading">YOUR LIBRARY</div>
+
+            <a href="#" class="nav-item" data-page="History">
+                <span>◷</span> History
+            </a>
+
+            <a href="#" class="nav-item" data-page="Watch Later">
+                <span>◴</span> Watch Later
+            </a>
+
+            <a href="#" class="nav-item" data-page="Liked Videos">
+                <span>♡</span> Liked Videos
+            </a>
+
+            <div class="sidebar-divider"></div>
+
+            <div class="sidebar-heading">DISCOVER</div>
+
+            <a href="#" class="nav-item" data-category="Gaming">
+                <span>🎮</span> Gaming
+            </a>
+
+            <a href="#" class="nav-item" data-category="Education">
+                <span>📚</span> Education
+            </a>
+
+            <a href="#" class="nav-item" data-category="Technology">
+                <span>💻</span> Technology
+            </a>
+
+            <a href="#" class="nav-item" data-category="Music">
+                <span>♫</span> Music
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a href="#">About Neptune View</a>
+            <a href="#">Content Policy</a>
+            <a href="#">Privacy Policy</a>
+            <p>© Neptune Corporation™</p>
+        </div>
+
+    </aside>
+
+    <main class="main-content">
+
+        <section class="welcome-panel">
+            <div>
+                <div class="welcome-eyebrow">NEPTUNE CORPORATION™</div>
+                <h1>Welcome to Neptune View</h1>
+                <p>
+                    Discover videos, explore new creators,
+                    and enjoy content from around the world.
+                </p>
+            </div>
+
+            <div class="welcome-decoration">▶</div>
+        </section>
+
+        <section class="category-bar" aria-label="Video categories">
+            <button class="category-button active" data-category="All">
+                All
+            </button>
+            <button class="category-button" data-category="Gaming">
+                Gaming
+            </button>
+            <button class="category-button" data-category="Education">
+                Education
+            </button>
+            <button class="category-button" data-category="Entertainment">
+                Entertainment
+            </button>
+            <button class="category-button" data-category="Technology">
+                Technology
+            </button>
+            <button class="category-button" data-category="Music">
+                Music
+            </button>
+            <button class="category-button" data-category="Lifestyle">
+                Lifestyle
+            </button>
+        </section>
+
+        <section class="feed-section">
+
+            <div class="section-heading">
+                <div>
+                    <h2 id="feed-title">Recently Uploaded</h2>
+                    <p>Discover the latest videos from creators.</p>
+                </div>
+
+                <select id="sort-select" aria-label="Sort videos">
+                    <option value="recent">Recently uploaded</option>
+                    <option value="popular">Most viewed</option>
+                    <option value="title">Title A–Z</option>
+                </select>
+            </div>
+
+            <div class="video-grid" id="video-grid">
+
+                <!-- Video cards are generated by app.js -->
+
+            </div>
+
+            <div class="empty-state" id="empty-state" hidden>
+                <div class="empty-icon">▶</div>
+                <h3>No videos found</h3>
+                <p>Try another search or category.</p>
+                <button class="toolbar-button" id="reset-feed">
+                    Show all videos
+                </button>
+            </div>
+
+        </section>
+
+        <footer class="main-footer">
+            <div class="footer-links">
+                <a href="#">About</a>
+                <a href="#">Content Policy</a>
+                <a href="#">Copyright</a>
+                <a href="#">Privacy</a>
+                <a href="#">Contact</a>
+            </div>
+
+            <p>
+                Neptune View is a Neptune Corporation™ project.
+                All rights reserved.
+            </p>
+        </footer>
+
     </main>
+
+</div>
+
 </body>
 </html>
