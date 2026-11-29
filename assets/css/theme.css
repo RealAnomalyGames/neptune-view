@@ -1,0 +1,129 @@
+
+:root {
+    color-scheme: light;
+
+    --blue-dark: #0B3670;
+    --blue-primary: #1459A6;
+    --blue-light: #8CBCEB;
+    --blue-pale: #DCE8F5;
+
+    --window: #DCE8F5;
+    --panel: #F0F4FA;
+    --white: #FFFFFF;
+
+    --border: #8097B2;
+    --border-light: #FFFFFF;
+    --border-dark: #526D8B;
+
+    --text: #172B43;
+    --text-muted: #52677F;
+
+    --shadow:
+        1px 1px 2px rgba(255,255,255,0.9) inset,
+        -1px -1px 2px rgba(60,85,115,0.15) inset,
+        1px 2px 4px rgba(20,45,75,0.18);
+
+    --blue-gradient:
+        linear-gradient(
+            180deg,
+            #5595D4 0%,
+            #246BB4 45%,
+            #1459A6 100%
+        );
+
+    --window-gradient:
+        linear-gradient(
+            180deg,
+            #F9FBFE 0%,
+            #DCE8F5 100%
+        );
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--window);
+    color: var(--text);
+    font-family: Tahoma, Verdana, Arial, sans-serif;
+    font-size: 13px;
+}
+
+button,
+input,
+select {
+    font: inherit;
+}
+
+button,
+select {
+    cursor: pointer;
+}
+
+button {
+    color: inherit;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+    outline: 2px solid #1459A6;
+    outline-offset: 2px;
+}
+
+.raised {
+    background: var(--window-gradient);
+    border: 1px solid var(--border);
+    border-top-color: var(--border-light);
+    border-left-color: var(--border-light);
+    box-shadow: var(--shadow);
+}
+
+.inset {
+    background: var(--white);
+    border: 1px solid var(--border-dark);
+    border-right-color: var(--border-light);
+    border-bottom-color: var(--border-light);
+    box-shadow:
+        1px 1px 2px rgba(20,40,70,0.15) inset;
+}
+
+.toolbar-button {
+    padding: 8px 14px;
+    border: 1px solid #7898BA;
+    border-top-color: #FFFFFF;
+    border-left-color: #FFFFFF;
+    border-radius: 4px;
+
+    background: linear-gradient(
+        180deg,
+        #FFFFFF 0%,
+        #E5EEF8 50%,
+        #CCDDF0 100%
+    );
+
+    box-shadow:
+        1px 2px 3px rgba(20,45,75,0.2),
+        inset 0 1px 0 #FFFFFF;
+}
+
+.toolbar-button:hover {
+    background: linear-gradient(
+        180deg,
+        #FFFFFF 0%,
+        #D6E9FC 100%
+    );
+}
+
+.toolbar-button:active {
+    background: #C6D9ED;
+    box-shadow: inset 1px 1px 3px rgba(0,0,0,0.2);
+}
