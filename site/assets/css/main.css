@@ -618,3 +618,36 @@
         margin: 15px 0;
     }
 }
+
+
+/* DEMONSTRATION THUMBNAIL THEMES */
+
+.thumbnail-space {
+    background: linear-gradient(135deg, #173B78, #5C83D1);
+}
+
+.thumbnail-technology {
+    background: linear-gradient(135deg, #123D65, #3988B9);
+}
+
+.thumbnail-music {
+    background: linear-gradient(135deg, #542C85, #A16BBE);
+}
+
+.thumbnail-setup {
+    background: linear-gradient(135deg, #235A73, #64A8BA);
+}
+
+.thumbnail-retro {
+    background: linear-gradient(135deg, #7A3B24, #D58C48);
+}
+
+.thumbnail-web {
+    background: linear-gradient(135deg, #164F83, #4D9DCC);
+}
+
+.thumbnail:hover .thumbnail-art {
+    transform: scale(1.1);
+    transition: transform 180ms ease;
+}
+
