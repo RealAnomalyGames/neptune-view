@@ -262,12 +262,14 @@ document.querySelectorAll("[data-category]").forEach(link => {
     });
 });
 
-searchForm.addEventListener("submit", event => {
-    event.preventDefault();
-    activeSearch = searchInput.value.trim();
-    renderVideos();
-});
-
+if (searchForm) {
+    searchForm.addEventListener("submit", event => {
+        event.preventDefault();
+        activeSearch = searchInput.value.trim();
+        renderVideos();
+    });
+}
+    
 searchInput.addEventListener("input", () => {
     activeSearch = searchInput.value.trim();
     renderVideos();
