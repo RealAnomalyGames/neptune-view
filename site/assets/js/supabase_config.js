@@ -1,31 +1,42 @@
 
-/*
- * NEPTUNE VIEW
- * Supabase connection configuration
- *
- * Only the project URL and publishable key
- * belong in this public frontend file.
- */
+/* Neptune View — Supabase Configuration */
 
-window.NEPTUNE_SUPABASE = {
-    url: "https://jashzxtthskrwshghvhi.supabase.co",
-    publishableKey: "sb_publishable_sROGQheDQYjtYLrNy_QDAA_S0tMYyhN"
-};
+(() => {
+    const config = {
+        url: "https://jashzxtthskrwshghvhi.supabase.co",
+        publishableKey: "sb_publishable_sROGQheDQYjtYLrNy_QDAA_S0tMYyhN"
+    };
 
-if (
-    !window.supabase ||
-    !window.supabase.createClient
-) {
-    console.error(
-        "Neptune View: Supabase library could not be loaded."
-    );
-} else {
-    window.neptuneSupabase = window.supabase.createClient(
-        window.NEPTUNE_SUPABASE.url,
-        window.NEPTUNE_SUPABASE.publishableKey
-    );
+    window.NEPTUNE_SUPABASE = config;
 
-    console.log(
-        "Neptune View: Supabase client initialized."
-    );
-}
+    if (!window.supabase || typeof window.supabase.createClient !== "function") {
+        console.error(
+            "Neptune View: Supabase library failed to load. Check the CDN script."
+        );
+        return;
+    }
+
+    if (
+        config.url.startsWith("YOUR_") ||
+        config.publishableKey.startsWith("YOUR_")
+    ) {
+        console.error(
+            "Neptune View: Add your Supabase project URL and publishable key."
+        );
+        return;
+    }
+
+    try {
+        window.neptuneSupabase = window.supabase.createClient(
+            config.url,
+            config.publishableKey
+        );
+
+        console.log("Neptune View: Supabase initialized successfully.");
+    } catch (error) {
+        console.error(
+            "Neptune View: Supabase initialization failed:",
+            error
+        );
+    }
+})();
