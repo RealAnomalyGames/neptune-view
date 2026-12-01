@@ -1,6 +1,4 @@
 
-/* Neptune View — Supabase Configuration */
-
 (() => {
     const config = {
         url: "https://jashzxtthskrwshghvhi.supabase.co",
@@ -10,9 +8,7 @@
     window.NEPTUNE_SUPABASE = config;
 
     if (!window.supabase || typeof window.supabase.createClient !== "function") {
-        console.error(
-            "Neptune View: Supabase library failed to load. Check the CDN script."
-        );
+        console.error("Neptune View: Supabase library failed to load.");
         return;
     }
 
@@ -20,23 +16,14 @@
         config.url.startsWith("YOUR_") ||
         config.publishableKey.startsWith("YOUR_")
     ) {
-        console.error(
-            "Neptune View: Add your Supabase project URL and publishable key."
-        );
+        console.error("Neptune View: Supabase credentials have not been configured.");
         return;
     }
 
-    try {
-        window.neptuneSupabase = window.supabase.createClient(
-            config.url,
-            config.publishableKey
-        );
+    window.neptuneSupabase = window.supabase.createClient(
+        config.url,
+        config.publishableKey
+    );
 
-        console.log("Neptune View: Supabase initialized successfully.");
-    } catch (error) {
-        console.error(
-            "Neptune View: Supabase initialization failed:",
-            error
-        );
-    }
+    console.log("Neptune View: Supabase initialized successfully.");
 })();
