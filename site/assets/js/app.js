@@ -1,294 +1,760 @@
 
-const videos = [
-    {
-        title: "Exploring a New Sci-Fi World",
-        channel: "Cosmic Explorer",
-        avatar: "C",
-        category: "Gaming",
-        tags: ["Sci-Fi", "Gameplay"],
-        views: 12450,
-        date: "2026-11-27",
-        duration: "18:42",
-        icon: "🚀",
-        color: "space",
-        classification: "General"
-    },
-    {
-        title: "How Computers Actually Work",
-        channel: "Tech Academy",
-        avatar: "T",
-        category: "Education",
-        tags: ["Technology", "Computers"],
-        views: 8320,
-        date: "2026-11-26",
-        duration: "12:15",
-        icon: "💻",
-        color: "technology",
-        classification: "General"
-    },
-    {
-        title: "Making Music From Scratch",
-        channel: "Melody Workshop",
-        avatar: "M",
-        category: "Music",
-        tags: ["Music", "Tutorial"],
-        views: 5210,
-        date: "2026-11-25",
-        duration: "24:08",
-        icon: "🎵",
-        color: "music",
-        classification: "General"
-    },
-    {
-        title: "A Tour of My Gaming Setup",
-        channel: "Pixel Studio",
-        avatar: "P",
-        category: "Lifestyle",
-        tags: ["Gaming", "Setup"],
-        views: 19400,
-        date: "2026-11-24",
-        duration: "09:37",
-        icon: "🖥️",
-        color: "setup",
-        classification: "General"
-    },
-    {
-        title: "The History of Video Games",
-        channel: "Retro Archive",
-        avatar: "R",
-        category: "Education",
-        tags: ["Gaming", "History"],
-        views: 27100,
-        date: "2026-11-23",
-        duration: "31:52",
-        icon: "🕹️",
-        color: "retro",
-        classification: "General"
-    },
-    {
-        title: "Building My First Website",
-        channel: "Web Creator",
-        avatar: "W",
-        category: "Technology",
-        tags: ["Programming", "Tutorial"],
-        views: 6890,
-        date: "2026-11-22",
-        duration: "16:20",
-        icon: "🌐",
-        color: "web",
-        classification: "General"
-    }
-];
+(() => {
+    "use strict";
 
-const grid = document.getElementById("video-grid");
-const searchInput = document.getElementById("search-input");
-const searchForm = document.getElementById("search-form");
-const emptyState = document.getElementById("empty-state");
-const feedTitle = document.getElementById("feed-title");
-const sortSelect = document.getElementById("sort-select");
+    // --------------------------------------------------
+    // Neptune View - Main Application
+    // --------------------------------------------------
 
-let activeCategory = "All";
-let activeSearch = "";
+    const supabase = window.neptuneSupabase;
 
-function formatViews(views) {
-    if (views >= 1000000) {
-        return (views / 1000000).toFixed(1) + "M views";
-    }
+    const grid = document.getElementById("video-grid");
+    const searchInput = document.getElementById("search-input");
+    const searchForm = document.getElementById("search-form");
+    const emptyState = document.getElementById("empty-state");
+    const feedTitle = document.getElementById("feed-title");
+    const sortSelect = document.getElementById("sort-select");
+    const resetButton = document.getElementById("reset-feed");
+    const menuToggle = document.getElementById("menu-toggle");
+    const sidebar = document.getElementById("sidebar");
+    const categoryBar = document.querySelector(".category-bar");
 
-    if (views >= 1000) {
-        return (views / 1000).toFixed(1) + "K views";
-    }
+    let videos = [];
+    let categories = [];
 
-    return views + " views";
-}
+    let activeCategory = "All";
+    let activeSearch = "";
 
-function getFilteredVideos() {
-    let results = [...videos];
+    // --------------------------------------------------
+    // Initial checks
+    // --------------------------------------------------
 
-    if (activeCategory !== "All") {
-        results = results.filter(video =>
-            video.category === activeCategory ||
-            video.tags.includes(activeCategory)
+    if (!supabase) {
+        console.error(
+            "Neptune View: Supabase client is not initialized."
         );
+
+        showMessage(
+            "Database connection unavailable",
+            "Please refresh the page or try again later."
+        );
+
+        return;
     }
 
-    if (activeSearch.trim()) {
-        const query = activeSearch.toLowerCase();
+    if (!grid || !searchInput || !emptyState ||
+        !feedTitle || !sortSelect) {
 
-        results = results.filter(video => {
-            const searchable = [
-                video.title,
-                video.channel,
-                video.category,
-                ...video.tags
-            ].join(" ").toLowerCase();
+        console.error(
+            "Neptune View: Required website elements are missing."
+        );
 
-            return searchable.includes(query);
+        return;
+    }
+
+    // View counts are not part of the current database schema.
+    // Disable popularity sorting until view tracking is implemented.
+
+    const popularOption = sortSelect.querySelector(
+        'option[value="popular"]'
+    );
+
+    if (popularOption) {
+        popularOption.disabled = true;
+        popularOption.textContent = "Most viewed (coming soon)";
+    }
+
+    // --------------------------------------------------
+    // Utility functions
+    // --------------------------------------------------
+
+    function formatViews(views) {
+        if (views >= 1000000) {
+            return (views / 1000000).toFixed(1) + "M views";
+        }
+
+        if (views >= 1000) {
+            return (views / 1000).toFixed(1) + "K views";
+        }
+
+        return views + " views";
+    }
+
+    function formatDuration(seconds) {
+        if (seconds === null || seconds === undefined) {
+            return "";
+        }
+
+        const total = Math.max(0, Number(seconds));
+
+        if (!Number.isFinite(total)) {
+            return "";
+        }
+
+        const hours = Math.floor(total / 3600);
+        const minutes = Math.floor((total % 3600) / 60);
+        const remainingSeconds = Math.floor(total % 60);
+
+        const paddedSeconds = String(remainingSeconds).padStart(2, "0");
+
+        if (hours > 0) {
+            return hours + ":" +
+                String(minutes).padStart(2, "0") +
+                ":" + paddedSeconds;
+        }
+
+        return minutes + ":" + paddedSeconds;
+    }
+
+    function formatDate(dateValue) {
+        if (!dateValue) {
+            return "Recently uploaded";
+        }
+
+        const date = new Date(dateValue);
+
+        if (Number.isNaN(date.getTime())) {
+            return "Recently uploaded";
+        }
+
+        return new Intl.DateTimeFormat(undefined, {
+            year: "numeric",
+            month: "short",
+            day: "numeric"
+        }).format(date);
+    }
+
+    function getChannel(video) {
+        if (!video.channels) {
+            return null;
+        }
+
+        return Array.isArray(video.channels)
+            ? video.channels[0] || null
+            : video.channels;
+    }
+
+    function getVideoCategories(video) {
+        if (!Array.isArray(video.video_categories)) {
+            return [];
+        }
+
+        return video.video_categories
+            .map(item => {
+                if (!item.categories) {
+                    return null;
+                }
+
+                return Array.isArray(item.categories)
+                    ? item.categories[0] || null
+                    : item.categories;
+            })
+            .filter(Boolean);
+    }
+
+    function getSafeImageUrl(path) {
+        if (typeof path !== "string" || !path.trim()) {
+            return null;
+        }
+
+        try {
+            const url = new URL(path);
+
+            if (url.protocol === "https:" || url.protocol === "http:") {
+                return url.href;
+            }
+        } catch {
+            return null;
+        }
+
+        return null;
+    }
+
+    function getClassification(video) {
+        const value = String(
+            video.content_rating || "General"
+        );
+
+        const normalized = value.toLowerCase();
+
+        return {
+            label: normalized === "restricted"
+                ? "Restricted"
+                : "General",
+
+            className: normalized === "restricted"
+                ? "restricted"
+                : "general"
+        };
+    }
+
+    function getCategoryIcon(categoryName) {
+        const icons = {
+            gaming: "🎮",
+            education: "📚",
+            entertainment: "🎬",
+            technology: "💻",
+            music: "🎵",
+            lifestyle: "🌎",
+            science: "🔬",
+            news: "📰",
+            sports: "⚽",
+            art: "🎨"
+        };
+
+        return icons[String(categoryName).toLowerCase()] || "▶";
+    }
+
+    function getCategorySlug(category) {
+        return String(category.slug || category.name).toLowerCase();
+    }
+
+    function showMessage(title, message) {
+        grid.innerHTML = "";
+        grid.hidden = true;
+        emptyState.hidden = false;
+
+        const heading = emptyState.querySelector("h3");
+        const paragraph = emptyState.querySelector("p");
+
+        if (heading) {
+            heading.textContent = title;
+        }
+
+        if (paragraph) {
+            paragraph.textContent = message;
+        }
+
+        feedTitle.textContent = title;
+    }
+
+    // --------------------------------------------------
+    // Load categories from Supabase
+    // --------------------------------------------------
+
+    async function loadCategories() {
+        const { data, error } = await supabase
+            .from("categories")
+            .select("id, name, slug, description")
+            .order("name", { ascending: true });
+
+        if (error) {
+            console.error(
+                "Neptune View: Could not load categories:",
+                error
+            );
+
+            return;
+        }
+
+        categories = data || [];
+
+        renderCategoryButtons();
+    }
+
+    function renderCategoryButtons() {
+        if (!categoryBar) {
+            return;
+        }
+
+        categoryBar.innerHTML = "";
+
+        const allButton = document.createElement("button");
+
+        allButton.type = "button";
+        allButton.className = "category-button";
+        allButton.dataset.category = "All";
+        allButton.textContent = "All";
+
+        categoryBar.appendChild(allButton);
+
+        categories.forEach(category => {
+            const button = document.createElement("button");
+
+            button.type = "button";
+            button.className = "category-button";
+
+            button.dataset.category = getCategorySlug(category);
+            button.textContent = category.name;
+
+            categoryBar.appendChild(button);
+        });
+
+        updateCategoryButtons();
+    }
+
+    function updateCategoryButtons() {
+        document.querySelectorAll(".category-button").forEach(button => {
+            button.classList.toggle(
+                "active",
+                button.dataset.category === activeCategory
+            );
         });
     }
 
-    switch (sortSelect.value) {
-        case "popular":
-            results.sort((a, b) => b.views - a.views);
-            break;
+    // --------------------------------------------------
+    // Load videos and channel information
+    // --------------------------------------------------
 
-        case "title":
-            results.sort((a, b) =>
-                a.title.localeCompare(b.title)
-            );
-            break;
+    async function loadVideos() {
+        const { data, error } = await supabase
+            .from("videos")
+            .select(`
+                id,
+                channel_id,
+                title,
+                description,
+                video_file_path,
+                thumbnail_file_path,
+                duration_seconds,
+                file_size_bytes,
+                mime_type,
+                status,
+                visibility,
+                content_rating,
+                published_at,
+                created_at,
+                channels (
+                    id,
+                    name,
+                    handle,
+                    avatar_path
+                ),
+                video_categories (
+                    categories (
+                        id,
+                        name,
+                        slug
+                    )
+                )
+            `)
+            .eq("status", "published")
+            .eq("visibility", "public")
+            .order("published_at", {
+                ascending: false,
+                nullsFirst: false
+            });
 
-        case "recent":
-        default:
-            results.sort((a, b) =>
-                b.date.localeCompare(a.date)
+        if (error) {
+            console.error(
+                "Neptune View: Could not load videos:",
+                error
             );
-            break;
+
+            showMessage(
+                "Unable to load videos",
+                "There was a problem retrieving videos from Neptune View."
+            );
+
+            return;
+        }
+
+        videos = data || [];
+
+        renderVideos();
     }
 
-    return results;
-}
+    // --------------------------------------------------
+    // Category and search filtering
+    // --------------------------------------------------
 
-function renderVideos() {
-    const results = getFilteredVideos();
+    function matchesCategory(video) {
+        if (activeCategory === "All") {
+            return true;
+        }
 
-    grid.innerHTML = "";
+        const videoCategories = getVideoCategories(video);
 
-    results.forEach(video => {
-        const card = document.createElement("article");
-        card.className = "video-card";
+        return videoCategories.some(category =>
+            getCategorySlug(category) === activeCategory
+        );
+    }
 
+    function matchesSearch(video) {
+        if (!activeSearch.trim()) {
+            return true;
+        }
+
+        const query = activeSearch.toLowerCase();
+
+        const channel = getChannel(video);
+        const videoCategories = getVideoCategories(video);
+
+        const searchable = [
+            video.title,
+            video.description,
+            channel?.name,
+            channel?.handle,
+            ...videoCategories.map(category => category.name)
+        ]
+            .filter(Boolean)
+            .join(" ")
+            .toLowerCase();
+
+        return searchable.includes(query);
+    }
+
+    function getFilteredVideos() {
+        let results = videos.filter(video =>
+            matchesCategory(video) && matchesSearch(video)
+        );
+
+        switch (sortSelect.value) {
+            case "title":
+                results.sort((a, b) =>
+                    a.title.localeCompare(b.title)
+                );
+                break;
+
+            case "popular":
+                // Popularity sorting is unavailable until
+                // view_count tracking is added to the database.
+                break;
+
+            case "recent":
+            default:
+                results.sort((a, b) => {
+                    const dateA = new Date(
+                        a.published_at || a.created_at || 0
+                    ).getTime();
+
+                    const dateB = new Date(
+                        b.published_at || b.created_at || 0
+                    ).getTime();
+
+                    return dateB - dateA;
+                });
+                break;
+        }
+
+        return results;
+    }
+
+    // --------------------------------------------------
+    // Video card creation
+    // --------------------------------------------------
+
+    function createThumbnail(video, category) {
         const thumbnail = document.createElement("div");
-        thumbnail.className = "thumbnail thumbnail-" + video.color;
 
-        const artwork = document.createElement("span");
-        artwork.className = "thumbnail-art";
-        artwork.textContent = video.icon;
+        thumbnail.className = "thumbnail";
 
-        const duration = document.createElement("span");
-        duration.className = "duration";
-        duration.textContent = video.duration;
+        const imageUrl = getSafeImageUrl(
+            video.thumbnail_file_path
+        );
 
-        thumbnail.append(artwork, duration);
+        if (imageUrl) {
+            const image = document.createElement("img");
+
+            image.src = imageUrl;
+            image.alt = video.title + " thumbnail";
+            image.loading = "lazy";
+
+            image.addEventListener("error", () => {
+                image.remove();
+            });
+
+            thumbnail.appendChild(image);
+        } else {
+            const artwork = document.createElement("span");
+
+            artwork.className = "thumbnail-art";
+            artwork.textContent = getCategoryIcon(
+                category?.name || ""
+            );
+
+            thumbnail.appendChild(artwork);
+        }
+
+        const durationText = formatDuration(
+            video.duration_seconds
+        );
+
+        if (durationText) {
+            const duration = document.createElement("span");
+
+            duration.className = "duration";
+            duration.textContent = durationText;
+
+            thumbnail.appendChild(duration);
+        }
+
+        return thumbnail;
+    }
+
+    function createVideoCard(video) {
+        const card = document.createElement("article");
+
+        card.className = "video-card";
+        card.dataset.videoId = video.id;
+
+        const channel = getChannel(video);
+        const videoCategories = getVideoCategories(video);
+        const primaryCategory = videoCategories[0] || null;
+
+        const thumbnail = createThumbnail(
+            video,
+            primaryCategory
+        );
 
         const information = document.createElement("div");
+
         information.className = "video-information";
 
         const avatar = document.createElement("div");
+
         avatar.className = "channel-avatar";
-        avatar.textContent = video.avatar;
+
+        const channelImageUrl = getSafeImageUrl(
+            channel?.avatar_path
+        );
+
+        if (channelImageUrl) {
+            const image = document.createElement("img");
+
+            image.src = channelImageUrl;
+            image.alt = channel?.name || "Channel";
+            image.loading = "lazy";
+
+            image.addEventListener("error", () => {
+                image.remove();
+                avatar.textContent =
+                    (channel?.name || "N").charAt(0).toUpperCase();
+            });
+
+            avatar.appendChild(image);
+        } else {
+            avatar.textContent =
+                (channel?.name || "N").charAt(0).toUpperCase();
+        }
 
         const details = document.createElement("div");
+
         details.className = "video-details";
 
         const title = document.createElement("h3");
-        title.textContent = video.title;
 
-        const channel = document.createElement("p");
-        channel.className = "channel-name";
-        channel.textContent = video.channel;
+        title.textContent = video.title || "Untitled video";
+
+        const channelName = document.createElement("p");
+
+        channelName.className = "channel-name";
+
+        channelName.textContent = channel
+            ? channel.name + (
+                channel.handle ? " · @" + channel.handle : ""
+            )
+            : "Unknown channel";
 
         const meta = document.createElement("p");
-        meta.className = "video-meta";
-        meta.textContent =
-            formatViews(video.views) + " · " + video.date;
 
-        const classification = document.createElement("span");
-        classification.className =
-            "content-label " + video.classification.toLowerCase();
-        classification.textContent = video.classification;
+        meta.className = "video-meta";
+
+        meta.textContent = formatDate(
+            video.published_at || video.created_at
+        );
+
+        const classification = getClassification(video);
+
+        const classificationElement = document.createElement("span");
+
+        classificationElement.className =
+            "content-label " + classification.className;
+
+        classificationElement.textContent = classification.label;
 
         const tags = document.createElement("div");
+
         tags.className = "video-tags";
 
-        video.tags.forEach(tag => {
-            const tagElement = document.createElement("span");
-            tagElement.className = "video-tag";
-            tagElement.textContent = tag;
-            tags.appendChild(tagElement);
+        videoCategories.forEach(category => {
+            const tag = document.createElement("span");
+
+            tag.className = "video-tag";
+            tag.textContent = category.name;
+
+            tags.appendChild(tag);
         });
 
         details.append(
             title,
-            channel,
+            channelName,
             meta,
-            classification,
+            classificationElement,
             tags
         );
 
         information.append(avatar, details);
+
         card.append(thumbnail, information);
 
-        grid.appendChild(card);
-    });
-
-    emptyState.hidden = results.length !== 0;
-    grid.hidden = results.length === 0;
-
-    if (activeSearch) {
-        feedTitle.textContent = "Search Results";
-    } else if (activeCategory !== "All") {
-        feedTitle.textContent = activeCategory + " Videos";
-    } else {
-        feedTitle.textContent = "Recently Uploaded";
+        return card;
     }
-}
 
-function setCategory(category) {
-    activeCategory = category;
+    // --------------------------------------------------
+    // Render feed
+    // --------------------------------------------------
 
-    document.querySelectorAll(".category-button").forEach(button => {
-        button.classList.toggle(
-            "active",
-            button.dataset.category === category
+    function renderVideos() {
+        const results = getFilteredVideos();
+
+        grid.innerHTML = "";
+
+        results.forEach(video => {
+            grid.appendChild(createVideoCard(video));
+        });
+
+        const hasResults = results.length > 0;
+
+        emptyState.hidden = hasResults;
+        grid.hidden = !hasResults;
+
+        if (!hasResults) {
+            const heading = emptyState.querySelector("h3");
+            const paragraph = emptyState.querySelector("p");
+
+            if (heading) {
+                heading.textContent = videos.length
+                    ? "No videos found"
+                    : "No videos available yet";
+            }
+
+            if (paragraph) {
+                paragraph.textContent = videos.length
+                    ? "Try another search or category."
+                    : "Be the first to publish a video on Neptune View.";
+            }
+        }
+
+        if (activeSearch) {
+            feedTitle.textContent = "Search Results";
+        } else if (activeCategory !== "All") {
+            const selectedCategory = categories.find(
+                category => getCategorySlug(category) === activeCategory
+            );
+
+            feedTitle.textContent = selectedCategory
+                ? selectedCategory.name + " Videos"
+                : "Videos";
+        } else {
+            feedTitle.textContent = "Recently Uploaded";
+        }
+    }
+
+    // --------------------------------------------------
+    // Category navigation
+    // --------------------------------------------------
+
+    function setCategory(category) {
+        const selected = categories.find(item =>
+            getCategorySlug(item) === String(category).toLowerCase() ||
+            item.name.toLowerCase() === String(category).toLowerCase()
         );
+
+        activeCategory = category === "All"
+            ? "All"
+            : selected
+                ? getCategorySlug(selected)
+                : String(category).toLowerCase();
+
+        updateCategoryButtons();
+        renderVideos();
+    }
+
+    if (categoryBar) {
+        categoryBar.addEventListener("click", event => {
+            const button = event.target.closest(".category-button");
+
+            if (!button) {
+                return;
+            }
+
+            setCategory(button.dataset.category);
+        });
+    }
+
+    document.querySelectorAll(".sidebar-nav [data-category]").forEach(link => {
+        link.addEventListener("click", event => {
+            event.preventDefault();
+
+            setCategory(link.dataset.category);
+
+            if (sidebar) {
+                sidebar.classList.remove("open");
+            }
+        });
     });
 
-    renderVideos();
-}
+    // --------------------------------------------------
+    // Search
+    // --------------------------------------------------
 
-document.querySelectorAll(".category-button").forEach(button => {
-    button.addEventListener("click", () => {
-        setCategory(button.dataset.category);
-    });
-});
+    if (searchForm) {
+        searchForm.addEventListener("submit", event => {
+            event.preventDefault();
 
-document.querySelectorAll("[data-category]").forEach(link => {
-    if (link.classList.contains("category-button")) return;
+            activeSearch = searchInput.value.trim();
 
-    link.addEventListener("click", event => {
-        event.preventDefault();
-        setCategory(link.dataset.category);
-    });
-});
+            renderVideos();
+        });
+    }
 
-if (searchForm) {
-    searchForm.addEventListener("submit", event => {
-        event.preventDefault();
+    searchInput.addEventListener("input", () => {
         activeSearch = searchInput.value.trim();
+
         renderVideos();
     });
-}
-    
-searchInput.addEventListener("input", () => {
-    activeSearch = searchInput.value.trim();
-    renderVideos();
-});
 
-sortSelect.addEventListener("change", renderVideos);
+    // --------------------------------------------------
+    // Sorting
+    // --------------------------------------------------
 
-document.getElementById("reset-feed").addEventListener("click", () => {
-    activeCategory = "All";
-    activeSearch = "";
-    searchInput.value = "";
-    sortSelect.value = "recent";
+    sortSelect.addEventListener("change", renderVideos);
 
-    setCategory("All");
-});
+    // --------------------------------------------------
+    // Reset feed
+    // --------------------------------------------------
 
-document.getElementById("menu-toggle").addEventListener("click", () => {
-    document.getElementById("sidebar").classList.toggle("open");
-});
+    if (resetButton) {
+        resetButton.addEventListener("click", () => {
+            activeCategory = "All";
+            activeSearch = "";
 
-// Initial website rendering
-renderVideos();
+            searchInput.value = "";
+            sortSelect.value = "recent";
+
+            updateCategoryButtons();
+            renderVideos();
+        });
+    }
+
+    // --------------------------------------------------
+    // Mobile navigation
+    // --------------------------------------------------
+
+    if (menuToggle && sidebar) {
+        menuToggle.addEventListener("click", () => {
+            sidebar.classList.toggle("open");
+        });
+    }
+
+    // --------------------------------------------------
+    // Start application
+    // --------------------------------------------------
+
+    async function initialize() {
+        console.log("Neptune View: Loading database content...");
+
+        await Promise.all([
+            loadCategories(),
+            loadVideos()
+        ]);
+
+        console.log(
+            "Neptune View: Database integration initialized."
+        );
+    }
+
+    initialize();
+
+})();
