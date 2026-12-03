@@ -207,6 +207,10 @@
             ? "new-password"
             : "current-password";
 
+        displayNameInput.disabled = !registering;
+        usernameInput.disabled = !registering;
+        confirmPasswordInput.disabled = !registering;
+
         overlay.querySelectorAll(".auth-tab").forEach(tab => {
             tab.classList.toggle(
                 "active",
