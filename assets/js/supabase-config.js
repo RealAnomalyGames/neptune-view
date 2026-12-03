@@ -2,7 +2,7 @@
 (() => {
     const config = {
         url: "https://jashzxtthskrwshghvhi.supabase.co",
-        publishableKey: "YOUR_PUBLISHABLE_KEY"
+        publishableKey: "sb_publishable_sROGQheDQYjtYLrNy_QDAA_S0tMYyhN"
     };
 
     window.NEPTUNE_SUPABASE = config;
